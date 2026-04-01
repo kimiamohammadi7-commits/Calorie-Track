@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="My Tracker"/>
+<meta name="theme-color" content="#0f0f0f"/>
+<title>My Daily Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f0f0f;--surface:#1a1a1a;--surface2:#222;--border:#2a2a2a;--border2:#333;
+  --text:#f0f0f0;--muted:#888;--hint:#555;
+  --green:#22c55e;--green-dim:rgba(34,197,94,.12);
+  --blue:rgba(55,138,221,.12);--blue-text:#60a5fa;
+  --amber:rgba(245,158,11,.12);--amber-text:#fbbf24;
+  --red:rgba(239,68,68,.12);--red-text:#f87171;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+body{padding-bottom:env(safe-area-inset-bottom)}
+
+/* TOP BAR */
+.topbar{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:0.5px solid var(--border);padding:14px 18px 12px;display:flex;align-items:center;justify-content:space-between}
+.topbar-title{font-size:17px;font-weight:600}
+.topbar-date{font-size:12px;color:var(--muted)}
+.reset-top{font-size:12px;color:var(--muted);background:none;border:0.5px solid var(--border);border-radius:20px;padding:5px 12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* MAIN */
+.main{max-width:480px;margin:0 auto;padding:12px 14px 100px}
+
+/* SUMMARY STRIP */
+.strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.strip-box{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;text-align:center}
+.strip-val{font-family:'DM Mono',monospace;font-size:22px;font-weight:500}
+.strip-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.net-box{grid-column:1/-1;background:var(--surface);border:0.5px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.net-val{font-family:'DM Mono',monospace;font-size:30px;font-weight:600}
+.net-lbl{font-size:12px;margin-top:4px}
+.pbar-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px;margin-top:10px}
+.pbar-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.pbar-fill{height:100%;border-radius:3px;transition:width .4s,background .4s}
+.verdict-strip{font-size:13px;padding:9px 13px;border-radius:8px;text-align:center;line-height:1.5}
+
+/* STEP CARDS */
+.step{background:var(--surface);border:0.5px solid var(--border);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.step-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;gap:10px;user-select:none}
+.step-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+.dot.done{background:var(--green-dim);color:var(--green)}
+.dot.active{background:var(--blue);color:var(--blue-text)}
+.dot.idle{background:var(--surface2);color:var(--hint)}
+.step-info{flex:1;min-width:0}
+.step-name{font-size:15px;font-weight:500}
+.step-sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.step-kcal{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.chevron{font-size:16px;color:var(--hint);transition:transform .2s}
+.chevron.open{transform:rotate(180deg)}
+
+/* STEP BODY */
+.step-body{padding:0 16px 14px;border-top:0.5px solid var(--border)}
+.sec-lbl{font-size:11px;color:var(--muted);font-weight:500;margin:12px 0 7px}
+
+/* PILLS */
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pill{padding:7px 13px;font-size:13px;border:0.5px solid var(--border);border-radius:20px;background:var(--surface2);cursor:pointer;color:var(--muted);transition:all .15s;white-space:nowrap}
+.pill:active{opacity:.7}
+.pill:hover{border-color:var(--green);color:var(--green)}
+
+/* SEARCH */
+.search-row{display:flex;gap:7px;margin-bottom:8px}
+.search-inp{flex:1;background:var(--surface2);border:0.5px solid var(--border);border-radius:10px;padding:11px 13px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;min-width:0}
+.search-inp::placeholder{color:var(--hint)}
+.search-inp:focus{border-color:var(--border2)}
+.s-btn{background:var(--green);border:none;border-radius:10px;padding:0 16px;cursor:pointer;font-size:13px;font-weight:600;color:#000;font-family:'DM Sans',sans-serif;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.s-btn:active{opacity:.8}
+.s-btn svg{width:13px;height:13px;fill:none;stroke:#000;stroke-width:2.5;stroke-linecap:round}
+
+/* RESULTS */
+.results{background:var(--surface2);border:0.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.r-item{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-bottom:0.5px solid var(--border);gap:10px}
+.r-item:last-child{border-bottom:none}
+.r-name{font-size:13px;flex:1}
+.r-portion{font-size:11px;color:var(--muted);margin-top:2px}
+.r-kcal{font-family:'DM Mono',monospace;font-size:12px;color:var(--green);white-space:nowrap}
+.r-add{background:var(--surface);border:0.5px solid var(--border2);border-radius:6px;padding:5px 11px;font-size:12px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.r-add:active{opacity:.7}
+.spin{width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.load-row{padding:11px 13px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:9px}
+.err{font-size:12px;color:var(--red-text);padding:8px 12px;background:var(--red);border-radius:8px;margin-bottom:7px}
+
+/* LOGGED */
+.log-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--border)}
+.log-item:last-child{border-bottom:none}
+.log-name{font-size:13px;flex:1}
+.log-portion{font-size:11px;color:var(--muted)}
+.log-kcal{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);white-space:nowrap}
+.log-rm{background:none;border:none;color:var(--hint);cursor:pointer;font-size:18px;line-height:1;padding:0 0 0 4px}
+.log-rm:active{color:var(--red-text)}
+
+/* BUTTONS */
+.done-btn{width:100%;margin-top:12px;padding:12px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;background:var(--green);border:none;border-radius:10px;color:#000;cursor:pointer}
+.done-btn:active{opacity:.85}
+.skip-btn{width:100%;margin-top:7px;padding:10px;font-size:13px;font-family:'DM Sans',sans-serif;background:none;border:0.5px solid var(--border);border-radius:10px;color:var(--muted);cursor:pointer}
+.skip-btn:active{opacity:.7}
+
+/* ACTIVITY */
+.act-q{font-size:14px;font-weight:500;margin:12px 0 8px}
+.yn{display:flex;gap:8px;margin-bottom:12px}
+.yn-btn{flex:1;padding:11px;font-size:13px;border:0.5px solid var(--border);border-radius:10px;background:var(--surface2);cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all .15s}
+.yn-btn.yes{border-color:var(--green);background:var(--green-dim);color:var(--green);font-weight:500}
+.yn-btn.no{border-color:var(--border2)}
+.yn-btn:active{opacity:.8}
+.steps-wrap{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.steps-inp{width:110px;background:var(--surface2);border:0.5px solid var(--border);border-radius:10px;padding:11px 12px;font-family:'DM Mono',monospace;font-size:16px;color:var(--text);outline:none;text-align:center}
+.steps-inp:focus{border-color:var(--border2)}
+.steps-lbl{font-size:13px;color:var(--muted);flex:1}
+.act-summary{background:var(--surface2);border-radius:10px;padding:12px 13px;margin-bottom:10px}
+.act-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--border)}
+.act-row:last-child{border-bottom:none}
+.act-row-name{font-size:13px}
+.act-row-burn{font-family:'DM Mono',monospace;font-size:12px;color:var(--green)}
+.act-total-row{display:flex;justify-content:space-between;border-top:0.5px solid var(--border2);margin-top:8px;padding-top:8px}
+.act-total-lbl{font-size:13px;font-weight:500}
+.act-total-val{font-family:'DM Mono',monospace;font-size:13px;color:var(--green);font-weight:500}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Daily Tracker</div>
+    <div class="topbar-date" id="top-date"></div>
+  </div>
+  <button class="reset-top" onclick="resetAll()">↺ New day</button>
+</div>
+
+<div class="main">
+  <div id="summary-area"></div>
+  <div id="steps-area"></div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────
+const WEIGHT_KG = 65;
+const TARGET_KCAL = 1402;
+const TARGET_PROTEIN = 100;
+const API_KEY = ''; // leave blank — handled by proxy when hosted
+
+// ── DATE ────────────────────────────────────────────────
+const today = new Date();
+document.getElementById('top-date').textContent = today.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+
+// ── MEAL CONFIG ─────────────────────────────────────────
+const MEALS = [
+  {id:'breakfast',emoji:'🌅',name:'Breakfast',type:'food',suggestions:[
+    {name:'Protein smoothie',portion:'1 scoop powder + milk + banana + strawberries',kcal:348,protein_g:30,carbs_g:35,fat_g:10},
+    {name:'2 eggs + cottage cheese + bread',portion:'2 eggs, 1 cup cottage cheese, 1 slice bread',kcal:438,protein_g:45,carbs_g:33,fat_g:13},
+  ]},
+  {id:'morningsnack',emoji:'🌿',name:'Morning snack',type:'food',suggestions:[
+    {name:'Egg + cottage cheese',portion:'1 hard-boiled egg + ½ cup cottage cheese',kcal:151,protein_g:20,carbs_g:3,fat_g:6},
+    {name:'Greek yogurt',portion:'150g non-fat',kcal:82,protein_g:14,carbs_g:6,fat_g:0},
+    {name:'Nothing',portion:'',kcal:0,protein_g:0,carbs_g:0,fat_g:0},
+  ]},
+  {id:'lunch',emoji:'☀️',name:'Lunch',type:'food',suggestions:[
+    {name:'Tuna salad',portion:'1 can tuna + yogurt + greens + bread',kcal:281,protein_g:42,carbs_g:21,fat_g:2},
+    {name:'Chickpea salad',portion:'180g chickpeas + veggies + egg + oil',kcal:341,protein_g:18,carbs_g:41,fat_g:13},
+    {name:'Lentil bowl',portion:'200g lentils + spinach + egg',kcal:314,protein_g:26,carbs_g:42,fat_g:6},
+  ]},
+  {id:'afternoonsnack',emoji:'🍎',name:'Afternoon snack',type:'food',suggestions:[
+    {name:'Cucumber + tomatoes',portion:'200g total',kcal:35,protein_g:2,carbs_g:8,fat_g:0},
+    {name:'Hard-boiled egg',portion:'1 large',kcal:70,protein_g:6,carbs_g:0,fat_g:5},
+    {name:'Nothing',portion:'',kcal:0,protein_g:0,carbs_g:0,fat_g:0},
+  ]},
+  {id:'dinner',emoji:'🌙',name:'Dinner',type:'food',suggestions:[
+    {name:'Beef bowl',portion:'90g beef + 120g sweet potato + ½ cup cottage cheese + hot honey',kcal:359,protein_g:38,carbs_g:34,fat_g:8},
+  ]},
+  {id:'activity',emoji:'🏃',name:'Activity',type:'activity'},
+];
+
+// ── STATE ────────────────────────────────────────────────
+let mealLogs={}, mealDone={}, searchState={}, activeStep='breakfast';
+let actState={pilates:null,treadmill:null,steps:''};
+const todayKey='tracker-'+today.toISOString().slice(0,10);
+
+function initState(){
+  MEALS.forEach(m=>{
+    mealLogs[m.id]=[];
+    mealDone[m.id]=false;
+    searchState[m.id]={loading:false,results:[],err:''};
+  });
+  actState={pilates:null,treadmill:null,steps:''};
+  activeStep='breakfast';
+}
+
+// load from localStorage
+function loadState(){
+  try{
+    const saved=localStorage.getItem(todayKey);
+    if(saved){
+      const d=JSON.parse(saved);
+      mealLogs=d.mealLogs||{};
+      mealDone=d.mealDone||{};
+      actState=d.actState||{pilates:null,treadmill:null,steps:''};
+      activeStep=d.activeStep||'breakfast';
+      MEALS.forEach(m=>{
+        if(!mealLogs[m.id])mealLogs[m.id]=[];
+        if(!mealDone[m.id])mealDone[m.id]=false;
+        searchState[m.id]={loading:false,results:[],err:''};
+      });
+    }else{initState();}
+  }catch(e){initState();}
+}
+
+function saveState(){
+  try{localStorage.setItem(todayKey,JSON.stringify({mealLogs,mealDone,actState,activeStep}));}catch(e){}
+}
+
+// ── CALCS ────────────────────────────────────────────────
+function calcBurn(){
+  let b=0;
+  if(actState.pilates===true)b+=Math.round(3.0*WEIGHT_KG*1.0);
+  if(actState.treadmill===true)b+=Math.round(10.5*WEIGHT_KG*0.5);
+  const s=parseInt(actState.steps)||0;
+  if(s>0)b+=Math.round(s*0.04);
+  return b;
+}
+function actLines(){
+  const l=[];
+  if(actState.pilates===true)l.push({name:'Pilates 1h',burn:Math.round(3.0*WEIGHT_KG)});
+  if(actState.treadmill===true)l.push({name:'Treadmill 30min incline 12',burn:Math.round(10.5*WEIGHT_KG*0.5)});
+  const s=parseInt(actState.steps)||0;
+  if(s>0)l.push({name:s.toLocaleString()+' steps',burn:Math.round(s*0.04)});
+  return l;
+}
+function mealTotal(id){return(mealLogs[id]||[]).reduce((a,f)=>({k:a.k+f.kcal,p:a.p+(f.protein_g||0)}),{k:0,p:0});}
+function grandTotal(){
+  let k=0,p=0,c=0,f=0;
+  MEALS.filter(m=>m.type==='food').forEach(m=>(mealLogs[m.id]||[]).forEach(food=>{k+=food.kcal;p+=food.protein_g||0;c+=food.carbs_g||0;f+=food.fat_g||0;}));
+  return{k,p,c,f};
+}
+
+// ── ACTIONS ──────────────────────────────────────────────
+function addSugg(mealId,sugg){
+  if(sugg.kcal===0){doneMeal(mealId);return;}
+  mealLogs[mealId].push({...sugg,id:Date.now()+Math.random()});
+  saveState();render();
+}
+function removeFood(mealId,id){
+  mealLogs[mealId]=mealLogs[mealId].filter(x=>x.id!==id);
+  saveState();render();
+}
+function doneMeal(mealId){
+  mealDone[mealId]=true;
+  const idx=MEALS.findIndex(m=>m.id===mealId);
+  activeStep=idx<MEALS.length-1?MEALS[idx+1].id:null;
+  saveState();render();
+}
+function openStep(id){activeStep=id;render();}
+function setPilates(v){actState.pilates=v;saveState();render();}
+function setTreadmill(v){actState.treadmill=v;saveState();render();}
+function setSteps(v){actState.steps=v;saveState();renderSummary();}
+function resetAll(){
+  if(!confirm('Start a new day? This clears today\'s log.'))return;
+  initState();saveState();render();
+}
+
+// ── SEARCH ───────────────────────────────────────────────
+async function doSearch(mealId){
+  const inp=document.getElementById('si-'+mealId);
+  if(!inp)return;
+  const q=inp.value.trim();
+  if(!q)return;
+  searchState[mealId]={loading:true,results:[],err:''};
+  render();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','x-api-key':API_KEY},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:600,
+        system:`You are a nutrition expert. Return ONLY a valid JSON array, no markdown or explanation. 1-3 realistic serving options for the food. Each: {"name":"food name","portion":"serving description","kcal":number,"protein_g":number,"carbs_g":number,"fat_g":number}. Use accurate real-world data.`,
+        messages:[{role:'user',content:q}]
+      })
+    });
+    const data=await res.json();
+    const txt=(data.content||[]).map(b=>b.text||'').join('');
+    let items;try{items=JSON.parse(txt);}catch(e){const m=txt.match(/\[[\s\S]*\]/);items=m?JSON.parse(m[0]):null;}
+    if(!items||!items.length)throw new Error();
+    searchState[mealId]={loading:false,results:items,err:''};
+  }catch(e){
+    searchState[mealId]={loading:false,results:[],err:"Couldn't find that — try rephrasing (e.g. 'large slice pizza')"};
+  }
+  render();
+}
+
+// ── RENDER SUMMARY ───────────────────────────────────────
+function renderSummary(){
+  const tot=grandTotal();
+  const burn=calcBurn();
+  const net=tot.k-burn;
+  const pp=Math.min(100,Math.round(tot.p/TARGET_PROTEIN*100));
+  const pc=tot.p>=TARGET_PROTEIN?'#22c55e':tot.p>=70?'#fbbf24':'#f87171';
+  const netColor=net<=TARGET_KCAL?'#22c55e':'#f87171';
+  const deficit=burn-tot.k;
+  const defLabel=deficit>=0?`${Math.round(deficit)} kcal deficit`:`${Math.round(-deficit)} kcal over target`;
+  let verdict='',vbg='',vc='';
+  if(net<=0){vbg='rgba(34,197,94,.1)';vc='#22c55e';verdict='Incredible day — you burned more than you ate! 🔥';}
+  else if(net<=TARGET_KCAL){vbg='rgba(34,197,94,.1)';vc='#22c55e';verdict=`On track! ${Math.round(TARGET_KCAL-net)} kcal under your budget.`;}
+  else if(net<=TARGET_KCAL+200){vbg='rgba(245,158,11,.1)';vc='#fbbf24';verdict=`Slightly over — add some activity to balance out.`;}
+  else{vbg='rgba(239,68,68,.1)';vc='#f87171';verdict=`${Math.round(net-TARGET_KCAL)} kcal over your ${TARGET_KCAL} target.`;}
+  const al=actLines();
+  document.getElementById('summary-area').innerHTML=`
+<div style="margin-bottom:10px">
+  <div class="net-box" style="margin-bottom:8px">
+    <div class="net-val" style="color:${netColor}">${Math.round(net)}</div>
+    <div class="net-lbl" style="color:${netColor}">net kcal · ${defLabel}</div>
+  </div>
+  <div class="strip">
+    <div class="strip-box"><div class="strip-val">${Math.round(tot.k)}</div><div class="strip-lbl">eaten</div></div>
+    <div class="strip-box"><div class="strip-val" style="color:#22c55e">-${Math.round(burn)}</div><div class="strip-lbl">burned</div></div>
+  </div>
+  <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px">
+    <div class="pbar-row"><span>Protein</span><span style="color:${pc};font-weight:500">${Math.round(tot.p)}g / ${TARGET_PROTEIN}g</span></div>
+    <div class="pbar-track"><div class="pbar-fill" style="width:${pp}%;background:${pc}"></div></div>
+    <div style="display:flex;gap:8px">
+      <div style="flex:1;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:14px">${Math.round(tot.c)}g</div><div style="font-size:10px;color:var(--muted)">carbs</div></div>
+      <div style="flex:1;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:14px">${Math.round(tot.p)}g</div><div style="font-size:10px;color:var(--muted)">protein</div></div>
+      <div style="flex:1;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:14px">${Math.round((grandTotal()).f)}g</div><div style="font-size:10px;color:var(--muted)">fat</div></div>
+    </div>
+  </div>
+  <div class="verdict-strip" style="background:${vbg};color:${vc}">${verdict}</div>
+</div>`;
+}
+
+// ── RENDER STEPS ─────────────────────────────────────────
+function render(){
+  renderSummary();
+  const area=document.getElementById('steps-area');
+  area.innerHTML=MEALS.map(meal=>{
+    const isActive=activeStep===meal.id;
+    const isDone=mealDone[meal.id];
+    const dotCls=isDone?'done':isActive?'active':'idle';
+    const dotContent=isDone?'✓':meal.emoji;
+
+    if(meal.type==='activity'){
+      const burn=calcBurn();
+      const al=actLines();
+      const sub=isDone?(al.length?al.map(a=>a.name).join(' · '):'No activity'):isActive?'Log your workouts':'Tap to log';
+      return`<div class="step">
+        <div class="step-hdr" onclick="openStep('${meal.id}')">
+          <div class="step-left">
+            <div class="dot ${dotCls}">${dotContent}</div>
+            <div class="step-info">
+              <div class="step-name">${meal.emoji} ${meal.name}</div>
+              <div class="step-sub">${sub}</div>
+            </div>
+          </div>
+          <div class="step-right">
+            ${burn>0?`<span class="step-kcal" style="color:#22c55e">-${burn}</span>`:''}
+            <span class="chevron${isActive?' open':''}">▾</span>
+          </div>
+        </div>
+        ${isActive?`<div class="step-body">
+          <div class="act-q">Did you do pilates today?</div>
+          <div class="yn">
+            <button class="yn-btn${actState.pilates===true?' yes':''}" onclick="setPilates(true)">✓ Yes — 1 hour</button>
+            <button class="yn-btn${actState.pilates===false?' no':''}" onclick="setPilates(false)">✕ No</button>
+          </div>
+          <div class="act-q">Did you do treadmill?</div>
+          <div class="yn">
+            <button class="yn-btn${actState.treadmill===true?' yes':''}" onclick="setTreadmill(true)">✓ Yes — 30min incline 12</button>
+            <button class="yn-btn${actState.treadmill===false?' no':''}" onclick="setTreadmill(false)">✕ No</button>
+          </div>
+          <div class="act-q">How many steps today?</div>
+          <div class="steps-wrap">
+            <input class="steps-inp" type="number" inputmode="numeric" placeholder="e.g. 8000" value="${actState.steps}" oninput="setSteps(this.value)"/>
+            <span class="steps-lbl">${actState.steps?Math.round((parseInt(actState.steps)||0)*0.04)+' kcal burned':'auto-calculated'}</span>
+          </div>
+          ${al.length?`<div class="act-summary">
+            ${al.map(a=>`<div class="act-row"><span class="act-row-name">${a.name}</span><span class="act-row-burn">-${a.burn} kcal</span></div>`).join('')}
+            <div class="act-total-row"><span class="act-total-lbl">Total burned</span><span class="act-total-val">-${calcBurn()} kcal</span></div>
+          </div>`:''}
+          <button class="done-btn" onclick="doneMeal('${meal.id}')">Done ✓</button>
+          <button class="skip-btn" onclick="doneMeal('${meal.id}')">Skip — no activity today</button>
+        </div>`:''}
+      </div>`;
+    }
+
+    // food meal
+    const tot=mealTotal(meal.id);
+    const logs=mealLogs[meal.id]||[];
+    const ss=searchState[meal.id];
+    const sub=isDone?(logs.length?logs.map(f=>f.name).join(', ')+' · '+Math.round(tot.k)+' kcal':'Skipped'):isActive?'Log what you had':'Tap to edit';
+
+    return`<div class="step">
+      <div class="step-hdr" onclick="openStep('${meal.id}')">
+        <div class="step-left">
+          <div class="dot ${dotCls}">${dotContent}</div>
+          <div class="step-info">
+            <div class="step-name">${meal.name}</div>
+            <div class="step-sub">${sub}</div>
+          </div>
+        </div>
+        <div class="step-right">
+          ${isDone&&tot.k>0?`<span class="step-kcal">${Math.round(tot.k)}</span>`:''}
+          ${isDone?`<span style="color:#22c55e;font-size:16px">✓</span>`:`<span class="chevron${isActive?' open':''}">▾</span>`}
+        </div>
+      </div>
+      ${isActive?`<div class="step-body">
+        ${logs.length?`<div style="margin-bottom:4px">${logs.map(f=>`
+          <div class="log-item">
+            <div style="flex:1"><div class="log-name">${f.name}</div><div class="log-portion">${f.portion}</div></div>
+            <div class="log-kcal">${f.kcal}kcal · P${f.protein_g||0}g</div>
+            <button class="log-rm" onclick="removeFood('${meal.id}',${f.id})">×</button>
+          </div>`).join('')}</div>`:''}
+        <div class="sec-lbl">${logs.length?'Add more:':'Quick suggestions:'}</div>
+        <div class="pills">${meal.suggestions.map(s=>`<div class="pill" onclick='addSugg("${meal.id}",${JSON.stringify(s).replace(/'/g,"&#39;")})'>${s.name}</div>`).join('')}</div>
+        <div class="search-row">
+          <input class="search-inp" id="si-${meal.id}" type="text" placeholder="Search anything else..." onkeydown="if(event.key==='Enter')doSearch('${meal.id}')"/>
+          <button class="s-btn" onclick="doSearch('${meal.id}')">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+            Go
+          </button>
+        </div>
+        ${ss.err?`<div class="err">${ss.err}</div>`:''}
+        ${ss.loading?`<div class="results"><div class="load-row"><div class="spin"></div>Looking it up...</div></div>`:''}
+        ${ss.results.length?`<div class="results">${ss.results.map(it=>`
+          <div class="r-item">
+            <div style="flex:1;min-width:0"><div class="r-name">${it.name}</div><div class="r-portion">${it.portion}</div></div>
+            <div style="display:flex;align-items:center;gap:7px;flex-shrink:0">
+              <div class="r-kcal">${it.kcal}</div>
+              <button class="r-add" onclick='addSugg("${meal.id}",${JSON.stringify(it).replace(/'/g,"&#39;")})'>+ Add</button>
+            </div>
+          </div>`).join('')}</div>`:''}
+        <button class="done-btn" onclick="doneMeal('${meal.id}')">Done with ${meal.name} ✓</button>
+        <button class="skip-btn" onclick="doneMeal('${meal.id}')">Skip / had nothing</button>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>
